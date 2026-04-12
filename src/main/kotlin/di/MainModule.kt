@@ -61,6 +61,7 @@ import com.evelolvetech.service.admin.VenueService
 import com.evelolvetech.service.admin.AdminAnalyticsService
 import com.evelolvetech.data.repository.api.admin.*
 import com.evelolvetech.data.repository.impl.admin.*
+import com.evelolvetech.service.admin.TherapyEventService
 import com.evelolvetech.util.Constants
 import com.evelolvetech.util.HashingService
 import com.evelolvetech.util.AuthConfig
@@ -286,5 +287,27 @@ val mainModule = module {
             get<GroupSessionRepository>(), get<SessionBookingRepository>(),
             get<VenueRepository>()
         )
+    }
+
+    // New Feature Repositories
+    single<TherapyEventRepository> { TherapyEventRepositoryImpl(get()) }
+    single<EventRegistrationRepository> { EventRegistrationRepositoryImpl(get()) }
+    single<PrivateSessionRepository> { PrivateSessionRepositoryImpl(get()) }
+    single<SubscriptionRepository> { SubscriptionRepositoryImpl(get()) }
+
+    // New Feature Services
+    single<TherapyEventService> {
+        TherapyEventService(get<TherapyEventRepository>(), get<EventRegistrationRepository>(), get<MomRepository>(), get<AuditLogRepository>())
+    }
+
+    single<com.evelolvetech.service.session.PrivateSessionService> {
+        com.evelolvetech.service.session.PrivateSessionService(
+            get<PrivateSessionRepository>(), get<SubscriptionRepository>(),
+            get<SystemConfigRepository>(), get<DoctorRepository>(), get<MomRepository>()
+        )
+    }
+
+    single<com.evelolvetech.service.session.SubscriptionService> {
+        com.evelolvetech.service.session.SubscriptionService(get<SubscriptionRepository>(), get<SystemConfigRepository>())
     }
 }

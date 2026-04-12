@@ -19,6 +19,12 @@ import com.evelolvetech.routes.persona.adminCircleRoutes
 import com.evelolvetech.routes.streaming.doctorStreamingRoutes
 import com.evelolvetech.routes.streaming.momStreamingRoutes
 import com.evelolvetech.routes.admin.adminPortalRoutes
+import com.evelolvetech.routes.admin.therapyEventAdminRoutes
+import com.evelolvetech.routes.admin.therapyEventPublicRoutes
+import com.evelolvetech.routes.admin.privateSessionMomRoutes
+import com.evelolvetech.routes.admin.privateSessionDoctorRoutes
+import com.evelolvetech.routes.admin.subscriptionRoutes
+import com.evelolvetech.routes.admin.featureFlagsRoute
 import com.evelolvetech.routes.healthRoutes
 import com.evelolvetech.service.auth.AuthService
 import com.evelolvetech.service.mom.MomService
@@ -39,6 +45,10 @@ import com.evelolvetech.service.streaming.StreamingService
 import com.evelolvetech.service.admin.AdminPortalService
 import com.evelolvetech.service.admin.VenueService
 import com.evelolvetech.service.admin.AdminAnalyticsService
+import com.evelolvetech.service.admin.TherapyEventService
+import com.evelolvetech.service.session.PrivateSessionService
+import com.evelolvetech.service.session.SubscriptionService
+import com.evelolvetech.data.repository.api.admin.SystemConfigRepository
 import com.evelolvetech.util.FileUploadUtil
 import io.ktor.server.application.*
 import io.ktor.server.http.content.*
@@ -79,6 +89,10 @@ fun Application.configureRouting() {
     val adminPortalService: AdminPortalService by inject()
     val venueService: VenueService by inject()
     val analyticsService: AdminAnalyticsService by inject()
+    val therapyEventService: TherapyEventService by inject()
+    val privateSessionService: PrivateSessionService by inject()
+    val subscriptionService: SubscriptionService by inject()
+    val systemConfigRepo: SystemConfigRepository by inject()
     val gson: Gson by inject()
 
     val jwtIssuer = System.getenv("JWT_ISSUER") ?: environment.config.property("jwt.domain").getString()
@@ -114,5 +128,11 @@ fun Application.configureRouting() {
         doctorStreamingRoutes(streamingService, doctorService)
         momStreamingRoutes(streamingService, momService)
         adminPortalRoutes(adminPortalService, venueService, analyticsService)
+        therapyEventAdminRoutes(therapyEventService)
+        therapyEventPublicRoutes(therapyEventService, momService)
+        privateSessionMomRoutes(privateSessionService, momService)
+        privateSessionDoctorRoutes(privateSessionService, doctorService)
+        subscriptionRoutes(subscriptionService, momService)
+        featureFlagsRoute(systemConfigRepo)
     }
 }
